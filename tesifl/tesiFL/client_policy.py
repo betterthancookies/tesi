@@ -81,12 +81,6 @@ def statistical_utility(loss: float, n_classes: int = 10) -> float:
     return float(min(1.0, max(0.0, loss / math.log(n_classes))))
 
 
-def headroom(reading: DeviceReading, soc_min: float) -> float:
-    if reading.charging:
-        return 1.0
-    return float(min(1.0, max(0.0, (reading.soc - soc_min) / max(1e-9, 1.0 - soc_min))))
-
-
 def _energy_ok(reading: DeviceReading, soc_end: float, soc_min: float) -> bool:
     return reading.charging or soc_end >= soc_min
 
@@ -108,9 +102,7 @@ def accepts_proposal(reading: DeviceReading, env: Envelope, n_samples: int) -> b
 def decide(reading: DeviceReading, env: Envelope, n_samples: int,
            loss: float, n_classes: int = 10) -> Plan:
     u = statistical_utility(loss, n_classes)
-    h = headroom(reading, env.soc_min)
-    span = max(0, env.e_hi - env.e_lo)
-    e_target = env.e_lo + int(round(span * u * h))
+    e_target = env.e_hi
     p = env.probe_samples
 
     def options(e: int):
