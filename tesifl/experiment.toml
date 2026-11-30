@@ -104,7 +104,7 @@ sage_ab  = { "0.1" = [0.4, 0.6], "0.5" = [0.6, 0.4], "1.0" = [0.9, 0.1] }
 smart_stale_weight   = 0.3
 smart_stale_max      = 25
 smart_soc_min        = 0.20
-smart_epochs_min     = 2
+smart_epochs_min     = 3
 smart_deadline_mult  = 1.0
 smart_probe_samples  = 256
 smart_max_waves      = 2
