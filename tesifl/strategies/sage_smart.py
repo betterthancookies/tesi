@@ -49,6 +49,7 @@ class PhysicalSAGESmart(PhysicalSAGEAblation):
         load_tau_s: float = 450.0,
         server_battery: str | None = None,
         batch_rule: str = "old",
+        fednova: bool = False,
         **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
@@ -57,6 +58,7 @@ class PhysicalSAGESmart(PhysicalSAGEAblation):
         if batch_rule not in BATCH_RULES:
             raise ValueError(f"batch_rule: una fra {BATCH_RULES}, non {batch_rule!r}")
         self.batch_rule = batch_rule
+        self.fednova = bool(fednova)
         if server_battery is not None and server_battery not in BATTERY_NAMES:
             raise ValueError(f"server_battery: una fra {tuple(BATTERY_NAMES)}, non {server_battery!r}")
         self.server_battery = server_battery
@@ -665,9 +667,26 @@ class PhysicalSAGESmart(PhysicalSAGEAblation):
             "tau_eff": float(tau_eff),
             "tau_spread": float(max(taus) / max(1.0, min(taus))),
         })
-        log(INFO, "round %s: FedAvg su %s client | tau %s-%s, tau_eff %.1f, "
-            "spread %.1f", server_round, len(rows), int(min(taus)),
-            int(max(taus)), tau_eff, max(taus) / max(1.0, min(taus)))
+        log(INFO, "round %s: %s su %s client | tau %s-%s, tau_eff %.1f, "
+            "spread %.1f", server_round, "FedNova" if self.fednova else "FedAvg",
+            len(rows), int(min(taus)), int(max(taus)), tau_eff,
+            max(taus) / max(1.0, min(taus)))
+
+        if self.fednova:
+            merged = ArrayRecord()
+            for j, k in enumerate(keys):
+                ref = self._global_arrays[k].numpy()
+                g = ref.astype(np.float64)
+                if k.endswith(("running_mean", "running_var", "num_batches_tracked")):
+                    out = sum(pi * row[2][j].astype(np.float64) for pi, row in zip(p, rows))
+                else:
+                    out = g + tau_eff * sum(pi * (row[2][j].astype(np.float64) - g) / row[1]
+                                            for pi, row in zip(p, rows))
+                out = np.asarray(out, dtype=np.float64).reshape(ref.shape)
+                if np.issubdtype(ref.dtype, np.integer):
+                    out = np.rint(out)
+                merged[k] = Array(out.astype(ref.dtype))
+            return merged, metrics
 
         if self.partial_work and any(w < n for w, (n, _, _) in zip(wts, rows)):
             tot_w = sum(wts)

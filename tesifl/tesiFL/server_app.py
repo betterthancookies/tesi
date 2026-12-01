@@ -160,6 +160,7 @@ def main(grid: Grid, context: Context) -> None:
             "srvlin":    {"server_battery": "lin"},
             "bsteps":    {"batch_rule": "steps"},
             "bgrow":     {"batch_rule": "grow"},
+            "nova":      {"fednova": True},
         }
         parts = [p for p in ablation.split("+") if p and p != "none"]
         unknown = [p for p in parts if p not in ablations]
