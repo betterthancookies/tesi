@@ -627,6 +627,10 @@ class PhysicalSAGESmart(PhysicalSAGEAblation):
         return st
 
     def aggregate_train(self, server_round, replies):
+        replies = sorted(
+            replies,
+            key=lambda r: self._node_to_cid.get(int(r.metadata.src_node_id), 1 << 62),
+        )
         arrays, metrics = super().aggregate_train(server_round, replies)
         self._clock_s += self._last_round_s
 
@@ -685,7 +689,7 @@ class PhysicalSAGESmart(PhysicalSAGEAblation):
                 out = np.asarray(out, dtype=np.float64).reshape(ref.shape)
                 if np.issubdtype(ref.dtype, np.integer):
                     out = np.rint(out)
-                merged[k] = Array(out.astype(ref.dtype))
+                merged[k] = Array(np.asarray(out.astype(ref.dtype)))
             return merged, metrics
 
         if self.partial_work and any(w < n for w, (n, _, _) in zip(wts, rows)):
@@ -698,7 +702,7 @@ class PhysicalSAGESmart(PhysicalSAGEAblation):
                                  dtype=np.float64).reshape(ref.shape)
                 if np.issubdtype(ref.dtype, np.integer):
                     avg = np.rint(avg)
-                merged[k] = Array(avg.astype(ref.dtype))
+                merged[k] = Array(np.asarray(avg.astype(ref.dtype)))
             self._round_stats.setdefault(int(server_round), {}).update({
                 "smart_weight_frac": float(tot_w / sum(n for n, _, _ in rows)),
             })

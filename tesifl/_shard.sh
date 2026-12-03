@@ -124,7 +124,7 @@ for seed in $SEEDS; do
     echo "  run_id=${rid}"
     printf "%s\t%s\t%s\t%s\n" "$seed" "$BETA" "$label" "$rid" >> "$TSV"
 
-    ok=0
+    ok=0; st=""
     while [ $(( $(date +%s) - before )) -lt "$TIMEOUT" ]; do
       newest=$(ls -t "${RDIR}"/*.csv 2>/dev/null | head -1)
       if [ -n "$newest" ]; then
@@ -135,12 +135,26 @@ for seed in $SEEDS; do
         done
         break
       fi
+      [ -n "$st" ] && break
+      st=$(timeout 30 flwr ls "${SUPERLINK}" --format json 2>/dev/null | python3 -c '
+import json, sys
+s = sys.stdin.read()
+try:
+    runs = json.loads(s[s.index("{"):])["runs"]
+except Exception:
+    sys.exit()
+for r in runs:
+    if str(r.get("run-id")) == sys.argv[1] and str(r.get("status", "")).lower().startswith("finished"):
+        print(r["status"])' "$rid")
       sleep 20
     done
     if [ "$ok" = "1" ]; then
       echo "  -> ${target} ($(( $(date +%s) - before ))s)"
       rm -rf "${RDIR}"
       DONE=$((DONE + 1))
+    elif [ -n "$st" ]; then
+      echo "  FALLITA (${st}) dopo $(( $(date +%s) - before ))s: nessun CSV, vedi flwr log ${rid} ${SUPERLINK} --show"
+      FAIL=$((FAIL + 1))
     else
       echo "  TIMEOUT dopo ${TIMEOUT}s: nessun CSV, fermo la run ${rid}"
       flwr stop "${rid}" "${SUPERLINK}" >/dev/null 2>&1 \
