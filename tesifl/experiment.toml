@@ -1,5 +1,5 @@
 [campaign]
-name        = "rechargeONdeviceON_ResNet18_C100_v2"
+name        = "final"
 rounds      = 250
 seeds       = [2026, 42, 73]
 betas       = [0.1, 0.5, 1.0]
@@ -10,26 +10,51 @@ stagger_s   = 180
 timeout_s   = 28800
 
 algorithms = [
-  "fedavg",
-  "fedprox",
-  "sage_lin",
-  "sage_peuk",
+  "fedavg_nm",
+  "fedavg_nm_B16",
+  "fedprox_nm",
+  "fedprox_nm_B16",
   "sage_nm",
-  "sage_smart_lin",
-  "sage_smart_peuk",
-  "sage_smart_nm",
-  "escs_sd_lin",
-  "escs_sd_peuk",
+  "sage_nm_B16",
   "escs_sd_nm",
-  "escs_sp_lin",
-  "escs_sp_peuk",
+  "escs_sd_nm_B16",
   "escs_sp_nm",
-  "escs_md_lin",
-  "escs_md_peuk",
+  "escs_sp_nm_B16",
   "escs_md_nm",
-  "escs_mp_lin",
-  "escs_mp_peuk",
+  "escs_md_nm_B16",
   "escs_mp_nm",
+  "escs_mp_nm_B16",
+  "sage_smart_nm",
+  "fedavg_peuk",
+  "fedavg_peuk_B16",
+  "fedprox_peuk",
+  "fedprox_peuk_B16",
+  "sage_peuk",
+  "sage_peuk_B16",
+  "escs_sd_peuk",
+  "escs_sd_peuk_B16",
+  "escs_sp_peuk",
+  "escs_sp_peuk_B16",
+  "escs_md_peuk",
+  "escs_md_peuk_B16",
+  "escs_mp_peuk",
+  "escs_mp_peuk_B16",
+  "sage_smart_peuk",
+  "fedavg_lin",
+  "fedavg_lin_B16",
+  "fedprox_lin",
+  "fedprox_lin_B16",
+  "sage_lin",
+  "sage_lin_B16",
+  "escs_sd_lin",
+  "escs_sd_lin_B16",
+  "escs_sp_lin",
+  "escs_sp_lin_B16",
+  "escs_md_lin",
+  "escs_md_lin_B16",
+  "escs_mp_lin",
+  "escs_mp_lin_B16",
+  "sage_smart_lin",
 ]
 
 [world]
